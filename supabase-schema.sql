@@ -1,3 +1,5 @@
+create extension if not exists pgcrypto;
+
 create table if not exists public.teams (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -40,6 +42,7 @@ alter table public.teams enable row level security;
 alter table public.assignments enable row level security;
 alter table public.mail_queue enable row level security;
 
+drop policy if exists "Users can manage their teams" on public.teams;
 create policy "Users can manage their teams"
 on public.teams
 for all
@@ -47,6 +50,7 @@ to authenticated
 using ((select auth.uid()) = user_id)
 with check ((select auth.uid()) = user_id);
 
+drop policy if exists "Users can manage their assignments" on public.assignments;
 create policy "Users can manage their assignments"
 on public.assignments
 for all
@@ -54,6 +58,7 @@ to authenticated
 using ((select auth.uid()) = user_id)
 with check ((select auth.uid()) = user_id);
 
+drop policy if exists "Users can manage their mail queue" on public.mail_queue;
 create policy "Users can manage their mail queue"
 on public.mail_queue
 for all

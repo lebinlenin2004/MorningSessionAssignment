@@ -126,19 +126,21 @@ async function setupAuth() {
   const { data } = await supabaseClient.auth.getSession();
   currentUser = data.session?.user || null;
 
-  supabaseClient.auth.onAuthStateChange(async (_event, session) => {
-    currentUser = session?.user || null;
-    if (currentUser) {
-      await loadRemoteState();
-    } else {
-      state.teams = [];
-      state.assignments = [];
-      state.mail = [];
-    }
-    renderAuth();
-    renderTeamOptions();
-    renderMemberOptions();
-    render();
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    window.setTimeout(async () => {
+      currentUser = session?.user || null;
+      if (currentUser) {
+        await loadRemoteState();
+      } else {
+        state.teams = [];
+        state.assignments = [];
+        state.mail = [];
+      }
+      renderAuth();
+      renderTeamOptions();
+      renderMemberOptions();
+      render();
+    }, 0);
   });
 
   if (currentUser) {
@@ -188,9 +190,22 @@ async function handleAuthSubmit(event) {
     return;
   }
 
-  elements.authMessage.textContent = action === "signup"
-    ? "Account created. Check your email if confirmation is enabled."
-    : "Signed in.";
+  const { data } = await supabaseClient.auth.getSession();
+  currentUser = response.data.session?.user || data.session?.user || null;
+
+  if (!currentUser) {
+    elements.authMessage.textContent = action === "signup"
+      ? "Account created. Check your email and confirm the account before signing in."
+      : "Signed in request completed, but no active session was returned. Please confirm the email account in Supabase, then sign in again.";
+    return;
+  }
+
+  await loadRemoteState();
+  renderAuth();
+  renderTeamOptions();
+  renderMemberOptions();
+  render();
+  elements.authMessage.textContent = "Signed in.";
   elements.authForm.reset();
 }
 
