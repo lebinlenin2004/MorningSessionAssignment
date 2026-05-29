@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Morning Scheduler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <p>MorningDesk</p>
+          <small>Team session planner</small>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Scheduler views">
+        <button class="nav-tab active" type="button" data-view="dashboard"><span>D</span>Dashboard</button>
+        <button class="nav-tab" type="button" data-view="profiles"><span>T</span>Teams</button>
+        <button class="nav-tab" type="button" data-view="assign"><span>A</span>Task Assign</button>
+        <button class="nav-tab" type="button" data-view="mail"><span>M</span>Mail Queue</button>
+      </nav>
+
+      <div class="sidebar-note">
+        <p>Today</p>
+        <strong id="todayLabel"></strong>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">Morning session</p>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="auth-status" id="authStatus"></div>
+      </section>
+
+      <section class="auth-card" id="authCard">
+        <div>
+          <p class="eyebrow">Secure access</p>
+          <h2>Sign in to manage teams</h2>
+          <p>Use your email and password to access the shared database.</p>
+        </div>
+        <form id="authForm">
+          <label>
+            Email
+            <input id="authEmail" type="email" placeholder="advisor@company.com" required>
+          </label>
+          <label>
+            Password
+            <input id="authPassword" type="password" placeholder="Minimum 6 characters" required>
+          </label>
+          <div class="form-actions inline">
+            <button class="primary-button" type="submit" data-auth-action="signin">Sign In</button>
+            <button class="ghost-button" type="submit" data-auth-action="signup">Create Account</button>
+          </div>
+          <p class="auth-message" id="authMessage"></p>
+        </form>
+      </section>
+
+      <section class="stats-grid" aria-label="Summary">
+        <article class="stat-card total">
+          <p>Teams</p>
+          <strong id="teamCount">0</strong>
+          <span>Active teams</span>
+        </article>
+        <article class="stat-card today">
+          <p>Today</p>
+          <strong id="todayCount">0</strong>
+          <span>Assigned roles</span>
+        </article>
+        <article class="stat-card week">
+          <p>This Week</p>
+          <strong id="weekCount">0</strong>
+          <span>Planned slots</span>
+        </article>
+        <article class="stat-card mail">
+          <p>Mail Queue</p>
+          <strong id="mailCount">0</strong>
+          <span>Pending notices</span>
+        </article>
+      </section>
+
+      <section class="view active" id="dashboardView">
+        <div class="section-title">
+          <div>
+            <p>Today's assigned teams</p>
+            <span id="dashboardSubtitle"></span>
+          </div>
+          <input id="dashboardDate" type="date" aria-label="Dashboard date">
+        </div>
+        <div class="session-grid" id="todaySessions"></div>
+      </section>
+
+      <section class="view" id="profilesView">
+        <section class="panel">
+          <div class="panel-header">
+            <div class="section-heading">
+              <p>Team directory</p>
+              <span>Teams, leaders, and members available for assignments</span>
+            </div>
+            <button class="primary-button" id="showTeamForm" type="button">Add Team</button>
+          </div>
+          <div class="intern-list" id="teamList"></div>
+        </section>
+
+        <div class="drawer-panel hidden" id="teamFormPanel">
+          <form class="panel form-panel" id="teamForm">
+            <div class="section-heading">
+              <p>Add team</p>
+              <span>Team name, leader, leader email, and members</span>
+            </div>
+            <label>
+              Team name
+              <input id="teamName" type="text" placeholder="Example: Frontend Team" required>
+            </label>
+            <div class="form-row">
+              <label>
+                Team leader
+                <input id="teamLeader" type="text" placeholder="Example: Asha Rao" required>
+              </label>
+              <label>
+                Leader email
+                <input id="leaderEmail" type="email" placeholder="leader@company.com" required>
+              </label>
+            </div>
+            <div class="member-section">
+              <div class="member-heading">
+                <div class="section-heading">
+                  <p>Members</p>
+                  <span>Add members under this team</span>
+                </div>
+                <button class="ghost-button" id="addMemberButton" type="button">Add Member</button>
+              </div>
+              <div class="member-list" id="memberFields"></div>
+            </div>
+            <div class="form-actions inline">
+              <button class="primary-button" type="submit">Save Team</button>
+              <button class="ghost-button" id="cancelTeamForm" type="button">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="view" id="assignView">
+        <section class="panel schedule-panel">
+          <div class="panel-header">
+            <div class="section-heading">
+              <p>Assigned tasks</p>
+              <span>All morning session assignments with edit and delete options</span>
+            </div>
+            <div class="header-actions">
+              <select id="scheduleFilter" aria-label="Filter schedule">
+                <option value="all">All assigned</option>
+                <option value="week">This week</option>
+              </select>
+              <button class="primary-button" id="showAssignForm" type="button">Assign Tasks</button>
+            </div>
+          </div>
+          <div class="schedule-list" id="scheduleList"></div>
+        </section>
+
+        <form class="panel assign-form-panel hidden" id="assignmentForm">
+          <div class="section-title compact">
+            <div>
+              <p id="assignmentFormTitle">Assign task</p>
+              <span>Search a team, choose a member, assign a task, and select the date.</span>
+            </div>
+          </div>
+          <div class="assignment-fields">
+            <input id="editingAssignmentId" type="hidden">
+            <label>
+              Search teams
+              <input id="teamSearch" type="search" placeholder="Search by team, leader, or member">
+            </label>
+            <label>
+              Team
+              <select id="assignmentTeam" required></select>
+            </label>
+            <label>
+              Member
+              <select id="assignmentMember" required></select>
+            </label>
+            <label>
+              Task
+              <select id="assignmentRole" required></select>
+            </label>
+            <label>
+              Date
+              <input id="assignmentDate" type="date" required>
+            </label>
+            <label>
+              Notes
+              <textarea id="assignmentNotes" rows="3" placeholder="Optional session details"></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-button" id="saveAssignmentButton" type="submit">Save Assignment and Queue Mail</button>
+            <button class="ghost-button" id="cancelAssignForm" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="view" id="mailView">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="section-heading">
+              <p>Notification mail queue</p>
+              <span>Email drafts are generated when assignments are saved.</span>
+            </div>
+            <button class="ghost-button" id="markAllSent" type="button">Mark All Sent</button>
+          </div>
+          <div class="mail-list" id="mailList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="sessionTemplate">
+    <article class="session-card">
+      <div class="role-badge"></div>
+      <h2></h2>
+      <p class="intern-name"></p>
+      <p class="session-meta"></p>
+      <p class="session-notes"></p>
+    </article>
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
