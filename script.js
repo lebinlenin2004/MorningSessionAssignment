@@ -197,7 +197,25 @@ async function handleAuthSubmit(event) {
 async function handleAuthStatusClick(event) {
   const button = event.target.closest("button[data-action='signout']");
   if (!button || !isSupabaseConfigured) return;
-  await supabaseClient.auth.signOut();
+  button.disabled = true;
+  button.textContent = "Signing Out...";
+
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    alert(error.message);
+    button.disabled = false;
+    button.textContent = "Sign Out";
+    return;
+  }
+
+  currentUser = null;
+  state.teams = [];
+  state.assignments = [];
+  state.mail = [];
+  renderAuth();
+  renderTeamOptions();
+  renderMemberOptions();
+  render();
 }
 
 function showTeamForm() {
